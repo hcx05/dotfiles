@@ -44,7 +44,7 @@ selected_label=$(
         printf '%s\000icon\037%s\n' "$label" "$wall"
     done | rofi -dmenu -p "Desktop" \
     -config "$HOME/.config/rofi/config.rasi" \
-    -theme-str 'window {width: 640px;} listview {columns: 3; lines: 1; fixed-height: true;} element {orientation: vertical;} element-icon {size: 180px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
+    -theme-str 'window {width: 840px;} listview {columns: 4; lines: 1; fixed-height: true;} element {orientation: vertical;} element-icon {size: 180px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
     -selected-row "$selected_index")
 
 target=""

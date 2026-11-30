@@ -19,6 +19,10 @@ PACKAGES=(
     fzf zsh-autosuggestions zsh-syntax-highlighting
     # i3 rice: osd.sh (dunstify progress bar, brightness) and media keys
     dunst brightnessctl playerctl
+    # i3 rice, z0mbi3 theme / pills taskbar (ArchDotfiles bar14 port):
+    # weather (jq), music (mpc), color picker (gpick), bar14's clock font
+    # (Adwaita Sans) and the input-method label font (Noto Sans CJK TC)
+    jq mpc gpick fonts-adwaita fonts-noto-cjk
 )
 
 for pkg in "${PACKAGES[@]}"; do
@@ -47,6 +51,24 @@ if [ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
     rm JetBrainsMono.tar.xz
     fc-cache -fv >/dev/null
     ok "Nerd Font installed"
+fi
+
+# Font Awesome 6 Free (Solid) -- the pills taskbar (z0mbi3 theme, ArchDotfiles
+# bar14) uses FA6-only icons (memory, palette, mute, weather, ...). Kali's
+# fonts-font-awesome package is still 4.7, so fetch the official release.
+if ! fc-list 2>/dev/null | grep -q "Font Awesome 6 Free"; then
+    info "Installing Font Awesome 6 Free..."
+    mkdir -p "$FONT_DIR"
+    FA_TMP=$(mktemp -d)
+    if curl -fsSLo "$FA_TMP/fa.zip" https://github.com/FortAwesome/Font-Awesome/releases/download/6.7.2/fontawesome-free-6.7.2-desktop.zip \
+        && unzip -qo "$FA_TMP/fa.zip" -d "$FA_TMP"; then
+        cp "$FA_TMP"/fontawesome-free-6.7.2-desktop/otfs/*.otf "$FONT_DIR/"
+        fc-cache -f >/dev/null
+        ok "Font Awesome 6 installed"
+    else
+        warn "Font Awesome 6 download failed -- some pills-bar icons will be missing"
+    fi
+    rm -rf "$FA_TMP"
 fi
 
 # --- 3. 建立軟連結 ---

@@ -22,8 +22,9 @@ fi
 declare -A LABELS=(
     [classic]="Classic — full-width top bar"
     [dock]="Dock — floating bar + right-side app dock"
+    [pills]="Pills — z0mbi3 bar14, six floating islands"
 )
-ORDER=(classic dock)
+ORDER=(classic dock pills)
 
 selected_index=-1
 for i in "${!ORDER[@]}"; do
@@ -41,7 +42,7 @@ selected_label=$(
         printf '%s\000icon\037%s/bar-%s.png\n' "${LABELS[$name]}" "$PREVIEWS" "$name"
     done | rofi -dmenu -p "Taskbar Style" \
     -config "$HOME/.config/rofi/config.rasi" \
-    -theme-str 'window {width: 480px;} listview {columns: 2; lines: 1; fixed-height: true;} element {orientation: vertical;} element-icon {size: 220px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
+    -theme-str 'window {width: 720px;} listview {columns: 3; lines: 1; fixed-height: true;} element {orientation: vertical;} element-icon {size: 220px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
     -selected-row "$selected_index")
 
 target=""

@@ -5,8 +5,8 @@
 [global]
     monitor = 0
     follow = mouse
-    origin = top-right
-    offset = (12, 36)
+    origin = top-center
+    offset = (0, 52)
     # The rice's display scale (~/.config/rice/scale/autoscale). dunst
     # multiplies every size in this file by it -- width, padding, icons,
     # frame, corner radius and the offset above -- so the numbers here stay
@@ -20,7 +20,7 @@
     horizontal_padding = 12
     text_icon_padding = 8
     frame_width = 1
-    frame_color = "#FFFFFF"
+    frame_color = "#c296eb"
     gap_size = 6
     separator_color = frame
     sort = yes
@@ -64,27 +64,27 @@
     progress_bar_min_width = 150
     progress_bar_max_width = 300
 
-    transparency = 9
+    transparency = 6
 
 [experimental]
     per_monitor_dpi = false
 
 [urgency_low]
-    background = "#0A0A0A"
-    foreground = "#E8E8E8"
-    frame_color = "#2E2E2E"
+    background = "#0d0f18"
+    foreground = "#a5b6cf"
+    frame_color = "#3d414f"
     timeout = 4
 
 [urgency_normal]
-    background = "#0A0A0A"
-    foreground = "#E8E8E8"
-    frame_color = "#FFFFFF"
+    background = "#0d0f18"
+    foreground = "#a5b6cf"
+    frame_color = "#c296eb"
     timeout = 6
 
 [urgency_critical]
-    background = "#0A0A0A"
-    foreground = "#E8E8E8"
-    frame_color = "#FF1855"
+    background = "#0d0f18"
+    foreground = "#a5b6cf"
+    frame_color = "#dd6777"
     timeout = 0
 
 # Volume / brightness OSD (osd.sh): short-lived, never kept in history.

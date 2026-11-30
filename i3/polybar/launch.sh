@@ -22,8 +22,20 @@ BARSTYLE_OVERRIDE_FILE="$HOME/.config/rice/.barstyle"
 if [ -s "$BARSTYLE_OVERRIDE_FILE" ]; then
     LAYOUT="$(tr -d ' \t\n\r' < "$BARSTYLE_OVERRIDE_FILE")"
 fi
-BAR=mainbar
-[ "${LAYOUT:-classic}" = "dock" ] && BAR=monobar
+BARS=mainbar
+[ "${LAYOUT:-classic}" = "dock" ] && BARS=monobar
+# LAYOUT="pills" (z0mbi3, ArchDotfiles bar14): six islands, see pills.ini
+[ "${LAYOUT:-classic}" = "pills" ] && BARS="pills1 pills2 pills3 pills4 pills5 pills6"
+
+# The pills bar's network / battery modules need device names that bar14
+# hand-edits in its system.ini -- detect them here instead: the interface of
+# the default route (else the first non-loopback one) and the first battery
+# / mains adapter.
+PILLS_NET_IFACE=$(ip route show default 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
+[ -n "$PILLS_NET_IFACE" ] || PILLS_NET_IFACE=$(ls /sys/class/net 2>/dev/null | grep -vx lo | head -n1)
+PILLS_BATTERY=$(ls /sys/class/power_supply 2>/dev/null | grep -m1 '^BAT')
+PILLS_ADAPTER=$(ls /sys/class/power_supply 2>/dev/null | grep -m1 -E '^(AC|ADP|ACAD)')
+export PILLS_NET_IFACE="${PILLS_NET_IFACE:-eth0}" PILLS_BATTERY="${PILLS_BATTERY:-BAT0}" PILLS_ADAPTER="${PILLS_ADAPTER:-AC}"
 
 # Re-send the kill on every wait iteration, not just once: when this runs
 # from switch-theme.sh, apply-theme.sh has just rewritten colors.ini/
@@ -34,13 +46,15 @@ BAR=mainbar
 killall -q polybar
 while pgrep -u "$UID" -x polybar >/dev/null; do sleep 0.5; killall -q polybar; done
 
-if type "xrandr" >/dev/null 2>&1; then
-    for m in $(polybar --list-monitors | cut -d: -f1); do
-        MONITOR=$m setsid nohup polybar --reload "$BAR" -c ~/.config/polybar/config.ini >/tmp/polybar-"$m".log 2>&1 < /dev/null &
-    done
-else
-    setsid nohup polybar --reload "$BAR" -c ~/.config/polybar/config.ini >/tmp/polybar.log 2>&1 < /dev/null &
-fi
+for BAR in $BARS; do
+    if type "xrandr" >/dev/null 2>&1; then
+        for m in $(polybar --list-monitors | cut -d: -f1); do
+            MONITOR=$m setsid nohup polybar --reload "$BAR" -c ~/.config/polybar/config.ini >/tmp/polybar-"$m"-"$BAR".log 2>&1 < /dev/null &
+        done
+    else
+        setsid nohup polybar --reload "$BAR" -c ~/.config/polybar/config.ini >/tmp/polybar-"$BAR".log 2>&1 < /dev/null &
+    fi
+done
 
 DOCK="$HOME/.config/rice/dock/dock.py"
 # only python3 processes -- not a shell/grep that merely mentions dock.py

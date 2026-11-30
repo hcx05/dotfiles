@@ -9,13 +9,13 @@
   --icon: 3vh; /* Icon Size */
 
   /* Fonts Color */
-  --fg: #E8E8E8; /* Foreground color */
-  --sfg: #0A0A0A; /* Secondary Foreground color */
+  --fg: #a5b6cf; /* Foreground color */
+  --sfg: #0d0f18; /* Secondary Foreground color */
 
   /* Light Colors  */
-  --accent: #FFFFFF; /* Hover color */
-  --background: #0A0A0A; /* Background color */
-  --cards: #1C1C1C; /* Cards color */
+  --accent: #c296eb; /* Hover color */
+  --background: #0d0f18; /* Background color */
+  --cards: #131621; /* Cards color */
 
   /* Image background  */
   --imgbg: url(assets/background.jpg); /* Image URL */
@@ -27,13 +27,13 @@
 
 .darktheme {
   /* Dark Colors  */
-  --accent: #FFFFFF; /* Hover color */
-  --background: #0A0A0A; /* Background color */
-  --cards: #1C1C1C; /* Cards color */
+  --accent: #c296eb; /* Hover color */
+  --background: #0d0f18; /* Background color */
+  --cards: #131621; /* Cards color */
 
   /* Fonts Color */
-  --fg: #E8E8E8; /* Foreground color */
-  --sfg: #0A0A0A; /* Secondary Foreground color */
+  --fg: #a5b6cf; /* Foreground color */
+  --sfg: #0d0f18; /* Secondary Foreground color */
 
   /* Image background  */
   --imgcol: linear-gradient(

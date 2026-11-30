@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Swap between the rice's presets: theme-purple.conf / theme-green.conf /
-# theme-mono.conf (mono also switches the layout -- floating top bar + dock).
+# theme-mono.conf / theme-z0mbi3.conf (mono also switches the layout --
+# floating top bar + dock; z0mbi3 to ArchDotfiles' bar14 islands).
 # theme.conf is a symlink to whichever preset is "active"; this script
 # repoints that symlink, regenerates every consumer via apply-theme.sh,
 # and reloads/restarts the running WM pieces so it takes effect immediately.
@@ -10,7 +11,7 @@ THEME_DIR="$HOME/.config/rice"
 NAME="${1:-}"
 
 usage() {
-    echo "Usage: $0 <purple|green|mono>"
+    echo "Usage: $0 <purple|green|mono|z0mbi3>"
     echo "Available presets:"
     for f in "$THEME_DIR"/theme-*.conf; do
         base="$(basename "$f")"
