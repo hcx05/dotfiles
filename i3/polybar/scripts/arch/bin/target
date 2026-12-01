@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# ArchDotfiles' bin/target (h4ck3r bar): `target` prints the current target,
+# `target <ip>` sets it, `target reset` clears it.
+FILE=/tmp/target
+if [ $# -eq 0 ]; then
+    if [ -e "$FILE" ]; then cat "$FILE"; else printf "No Target"; fi
+elif [ "$1" = "reset" ]; then
+    rm -f "$FILE"
+else
+    echo "$1" > "$FILE"
+fi

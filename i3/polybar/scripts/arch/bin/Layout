@@ -1,0 +1,4 @@
+#!/bin/sh
+# ArchDotfiles' bspwm Layout script: next / prev cycle the i3 layout (the
+# bar's layout module itself is converted to layout.sh's tail mode).
+exec "$HOME/.config/polybar/scripts/pills/layout.sh" "$@"

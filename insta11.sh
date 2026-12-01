@@ -26,6 +26,10 @@ PACKAGES=(
     # bar14 fonts: plain JetBrains Mono (the Nerd Font variant would draw
     # the icons itself, too small), Adwaita Sans, Noto Sans CJK TC
     jq mpd mpc ncmpcpp gpick fonts-jetbrains-mono fonts-adwaita fonts-noto-cjk
+    # ArchDotfiles bars: Bebas Neue (bar06), Inconsolata (bars 01 09 10 11)
+    fonts-bebas-neue fonts-inconsolata
+    # workspace / layout modules of the pills and ArchDotfiles bars
+    python3-i3ipc
 )
 
 for pkg in "${PACKAGES[@]}"; do
@@ -90,6 +94,14 @@ if ! fc-list 2>/dev/null | grep -q "Material Design Icons Desktop"; then
         warn "Material Design Icons Desktop download failed -- pills-bar workspace icons will be missing"
     fi
 fi
+
+# The other fonts of the ArchDotfiles bars (MesloLGS NF, Maple Mono NF,
+# Phosphor, Inconsolata's variable font): bundled in i3/fonts, see its README.
+for f in "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"/i3/fonts/*.ttf; do
+    [ -f "$FONT_DIR/$(basename "$f")" ] && continue
+    mkdir -p "$FONT_DIR" && cp "$f" "$FONT_DIR/" && FONTS_ADDED=1
+done
+[ -n "${FONTS_ADDED:-}" ] && fc-cache -f >/dev/null && ok "ArchDotfiles bar fonts installed"
 
 # --- 3. 建立軟連結 ---
 # Layout: dotfiles/terminal/{zsh,tmux,bash,nvim,fastfetch}/ + dotfiles/i3/{i3,polybar,picom,rofi,dunst,rice}/

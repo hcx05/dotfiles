@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# ArchDotfiles' OpenApps, for this Kali/i3 rice: the Arch bars (bar01..bar18)
+# call `OpenApps --<what>` from their modules; launch.sh puts this directory
+# first in polybar's PATH, so those modules work unchanged.
+P="$HOME/.config/polybar/scripts"
+R="$HOME/.config/rice"
+term() { exec kitty "$@"; }
+case "${1:-}" in
+    --menu)          exec "$R/scale/with-scale-env" rofi -show drun -config "$HOME/.config/rofi/config.rasi" ;;
+    --rice)          exec "$R/rice-selector.sh" ;;
+    --terminal | --floating) term ;;
+    --checkupdates)  exec "$P/pills/updates.sh" --upgrade ;;
+    --netmanager)    exec "$P/net-menu.sh" ;;
+    --bluetooth)     exec blueman-manager ;;
+    --clipboard)     exec python3 "$R/clipboard/clipmenu.py" ;;
+    --powermenu)     exec "$HOME/.config/rofi/scripts/powermenu.sh" ;;
+    --keyboard)      exec "$P/ime-menu.sh" menu ;;
+    --yazi | --filemanager) exec "${FILEMANAGER:-thunar}" ;;
+    --nvim | --editor) term nvim ;;
+    --music | --player) exec "$P/pills/music.sh" ;;
+    --fetch)         term --hold fastfetch ;;
+    --browser)       exec "${BROWSER:-firefox}" ;;
+    --whats)         exec firefox -new-tab https://web.whatsapp.com/ ;;
+    --telegram)      exec telegram-desktop ;;
+    --soundcontrol)  exec pavucontrol ;;
+    --KeyHelp)       exec "$HOME/.config/i3/help.sh" ;;
+    --usercard)      exec "$R/usercard.sh" ;;
+    *) echo "OpenApps: unknown option ${1:-}" >&2; exit 1 ;;
+esac
