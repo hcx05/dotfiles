@@ -22,3 +22,15 @@ neofetch() {
     zmodload zsh/sched 2>/dev/null
     sched +1 fastfetch
 }
+
+# The dragon in the active theme's color: ~/.config/rice/apply-theme.sh
+# recolors it into ~/.cache/rice/dragon.png on every theme switch. Without
+# the i3 rice (no such file) fastfetch uses its config's own logo.
+fastfetch() {
+    local dragon="$HOME/.cache/rice/dragon.png"
+    if [[ -r $dragon ]]; then
+        command fastfetch --logo-type kitty-icat --logo "$dragon" "$@"
+    else
+        command fastfetch "$@"
+    fi
+}

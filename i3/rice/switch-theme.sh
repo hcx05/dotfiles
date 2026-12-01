@@ -27,15 +27,8 @@ PRESET="$THEME_DIR/theme-$NAME.conf"
 ln -sf "theme-$NAME.conf" "$THEME_DIR/theme.conf"
 echo "theme.conf -> theme-$NAME.conf"
 
-# fastfetch dragon logo follows the preset too, if a matching recolor
-# exists (dragon-purple.png / dragon-green.png / dragon-mono.png) -- silently left alone for
-# presets that don't have their own dragon variant yet.
-FASTFETCH_DIR="$HOME/.config/fastfetch"
-DRAGON_VARIANT="$FASTFETCH_DIR/dragon-$NAME.png"
-if [ -f "$DRAGON_VARIANT" ]; then
-    ln -sf "dragon-$NAME.png" "$FASTFETCH_DIR/dragon.png"
-    echo "dragon.png -> dragon-$NAME.png"
-fi
+# (The fastfetch dragon follows the preset by itself now: apply-theme.sh
+# recolors it into ~/.cache/rice/dragon.png.)
 
 "$THEME_DIR/apply-theme.sh"
 

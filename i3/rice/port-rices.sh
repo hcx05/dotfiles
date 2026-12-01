@@ -112,7 +112,6 @@ PAL_INDIGO="$indigo"
 PAL_LIME="$lime"
 PAL_GREY="$grey"
 PAL_BLUE_GRAY="$bluegray"
-PAL_BLUE_KALI="#367bf0"          # launcher (Kali logo; arch_icon there)
 PAL_BG_ALT="$bg_alt"             # bg_alt -- transparent in ArchDotfiles
 PAL_PILL="$accent_color"
 PAL_TRANS="$trans"

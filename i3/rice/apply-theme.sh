@@ -85,7 +85,9 @@ PAL_INDIGO="${PAL_INDIGO:-$ACCENT_ALT}"
 PAL_LIME="${PAL_LIME:-$ACCENT_ALT}"
 PAL_GREY="${PAL_GREY:-$FOREGROUND_ALT}"
 PAL_BLUE_GRAY="${PAL_BLUE_GRAY:-$FOREGROUND_ALT}"
-PAL_BLUE_KALI="${PAL_BLUE_KALI:-$ACCENT}"
+# The Kali logo on every bar's launcher follows the theme's main color
+# (ACCENT, like the classic bar's launcher); KALI_LOGO_COLOR overrides it.
+PAL_BLUE_KALI="${KALI_LOGO_COLOR:-$ACCENT}"
 # ArchDotfiles-only names ([color] in polybar/colors.ini): bg-alt / trans
 # are fully transparent there (#00 alpha), pill is the module surface
 # (accent_color), the bar background may carry an alpha (bg_alpha).
@@ -580,6 +582,18 @@ color14 ${ACCENT}
 color7  ${FOREGROUND}
 color15 #FFFFFF
 EOF
+fi
+
+# ---------------------------------------------------- fastfetch dragon ----
+# The Kali dragon fastfetch shows (kitty graphics) in the theme's main
+# color: the white dragon-mono.png's alpha mask filled with ACCENT (or the
+# preset's DRAGON_COLOR) into ~/.cache/rice/dragon.png, which the zsh
+# fastfetch wrapper (terminal/zsh/fastfetch-dragon.zsh) passes as the logo.
+DRAGON_BASE="$HOME/.config/fastfetch/dragon-mono.png"
+if [ -f "$DRAGON_BASE" ] && command -v convert >/dev/null 2>&1; then
+    mkdir -p "$HOME/.cache/rice"
+    convert "$DRAGON_BASE" -fill "${DRAGON_COLOR:-$ACCENT}" -colorize 100 "$HOME/.cache/rice/dragon.png.tmp" \
+        && mv -f "$HOME/.cache/rice/dragon.png.tmp" "$HOME/.cache/rice/dragon.png"
 fi
 
 # ------------------------------------------------------- tmux style ----
