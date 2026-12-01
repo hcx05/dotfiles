@@ -39,12 +39,14 @@ selected_label=$(
         # preview came back blank, $wall was empty for all three presets).
         wall=$(sed -n 's/^WALLPAPER="\([^"]*\)".*/\1/p' "$THEME_DIR/theme-$name.conf" | head -n1)
         wall="${wall/#\$HOME/$HOME}"
+        # ArchDotfiles rices: their own preview.webp (port-rices.sh)
+        [ -f "$THEME_DIR/previews/rice-$name.png" ] && wall="$THEME_DIR/previews/rice-$name.png"
         label="${name^}"
         [ "$name" = "$CURRENT" ] && label="$label (current)"
         printf '%s\000icon\037%s\n' "$label" "$wall"
     done | rofi -dmenu -p "Desktop" \
     -config "$HOME/.config/rofi/config.rasi" \
-    -theme-str 'window {width: 840px;} listview {columns: 4; lines: 1; fixed-height: true;} element {orientation: vertical;} element-icon {size: 180px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
+    -theme-str 'window {width: 1100px;} listview {columns: 5; lines: 2; fixed-height: true; scrollbar: true;} element {orientation: vertical;} element-icon {size: 180px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
     -selected-row "$selected_index")
 
 target=""
@@ -55,5 +57,9 @@ for name in "${NAMES[@]}"; do
 done
 
 if [ -n "$target" ] && [ "$target" != "$CURRENT" ]; then
+    # A desktop comes with its own bar, like ArchDotfiles' RiceSelector:
+    # drop the taskbar selector's override (.barstyle) so the new preset's
+    # LAYOUT is what shows. bar-selector.sh can still change it afterwards.
+    : > "$THEME_DIR/.barstyle"
     nohup "$THEME_DIR/switch-theme.sh" "$target" >>/tmp/switch-theme.log 2>&1 &
 fi
