@@ -187,6 +187,9 @@ GAP_OUTER_PX=$(px "$GAP_OUTER")
 BORDER_PX=$(px "$BORDER_WIDTH")
 FLOAT_BORDER_PX=$(px "$FLOAT_BORDER_WIDTH")
 WINDOW_MARGIN_PX=$(px "$WINDOW_MARGIN")   # gap kept around maximized windows
+# pills (z0mbi3): z0mbi3's bspwm spacing instead -- padding 1 + window_gap 5
+# on every side, below the bars too (sizes.conf PILLS_WINDOW_GAP)
+[ "${LAYOUT:-}" = "pills" ] && WINDOW_MARGIN_PX=$(px "${PILLS_WINDOW_GAP:-6}")
 MAINBAR_HEIGHT_PX=$(px "$MAINBAR_HEIGHT")
 EDGE_GAP_PX=$(px "$EDGE_GAP")
 TOPBAR_HEIGHT_PX=$(px "$TOPBAR_HEIGHT")

@@ -3,7 +3,7 @@
   "layout": "pills",
   "scale": 1.75,
   "reserved": {"top": 83, "right": 0, "bottom": 0, "left": 0},
-  "window_margin": 7,
+  "window_margin": 11,
   "edge_gap": 14,
   "dock": {"width": 57, "icon_size": 35, "min_icon_size": 21,
            "outline": 2, "button_margin": 4, "icon_margin": 5,
