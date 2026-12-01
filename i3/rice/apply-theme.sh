@@ -595,7 +595,11 @@ fi
 DRAGON_BASE="$HOME/.config/fastfetch/dragon-mono.png"
 if [ -f "$DRAGON_BASE" ] && command -v convert >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache/rice"
-    convert "$DRAGON_BASE" -fill "${DRAGON_COLOR:-$ACCENT}" -colorize 100 "$HOME/.cache/rice/dragon.png.tmp" \
+    # + transparent space under it: 20 cell rows tall instead of 18, the
+    # height of fastfetch's info (see ROWS in dragon-kgp.py)
+    read -r DRAGON_W DRAGON_H < <(identify -format '%w %h\n' "$DRAGON_BASE")
+    convert "$DRAGON_BASE" -fill "${DRAGON_COLOR:-$ACCENT}" -colorize 100 \
+        -background none -gravity north -extent "${DRAGON_W}x$((DRAGON_H * 20 / 18))" "$HOME/.cache/rice/dragon.png.tmp" \
         && mv -f "$HOME/.cache/rice/dragon.png.tmp" "$HOME/.cache/rice/dragon.png"
     # ... and recolor the dragons already on screen: every open kitty gets
     # the new image under the same id (terminal/fastfetch/dragon-kgp.py)

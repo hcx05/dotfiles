@@ -28,7 +28,13 @@ import sys
 DRAGON = os.path.expanduser("~/.cache/rice/dragon.png")
 PLACEHOLDER = os.path.expanduser("~/.cache/rice/dragon.placeholder")
 DRAGON_ID = 0x2A7F31          # 24 bits: encoded as the placeholders' fg color
-COLS, ROWS = 34, 18           # same as logo.width / logo.height in config.jsonc
+# 34 x 20 cells: the dragon's 34 x 18 (config.jsonc's logo size) plus two
+# transparent rows under it (apply-theme.sh pads the PNG to match), so the
+# logo is as tall as fastfetch's info. fastfetch pads each logo line to the
+# widest one by counting code points -- 3 per placeholder cell -- so every
+# logo row must be a placeholder row: a plain blank row got padded to
+# column 105 and threw the 2nd row of color blocks to the right.
+COLS, ROWS = 34, 20
 
 # kitty's rowcolumn-diacritics.txt, first 34: diacritic N = row / column N
 DIACRITICS = [0x0305, 0x030D, 0x030E, 0x0310, 0x0312, 0x033D, 0x033E, 0x033F,

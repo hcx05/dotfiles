@@ -42,7 +42,7 @@ fastfetch() {
         # first, or the prompt stays above the output and shows twice
         printf '\e[H\e[2J'
         python3 "$kgp" show
-        command fastfetch --logo-type file-raw --logo "$ph" --logo-width 34 --logo-height 18 "$@"
+        command fastfetch --logo-type file-raw --logo "$ph" --logo-width 34 --logo-height 20 "$@"
     else
         command fastfetch "$@"
     fi
