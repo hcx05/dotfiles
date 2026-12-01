@@ -473,7 +473,9 @@ pills-tray-spacing = $(pills_px 5)px
 pills-font-mdi-lg = "${PILLS_ICON_FONT}:size=14;$(pills_px 3)"
 pills-font-mdi = "${PILLS_ICON_FONT}:size=12;$(pills_px 3)"
 pills-font-mdi-b = "${PILLS_ICON_FONT}:size=12;$(pills_px 2)"
-pills-font-fa = "${PILLS_FA_FONT}:size=10;$(pills_px 3)"
+; bar14 has ;3 -- one px higher here: its icons sat ~1px below the
+; island center next to the text (measured at x1.6)
+pills-font-fa = "${PILLS_FA_FONT}:size=10;$(pills_px 2.5)"
 pills-font-fallback = "${PILLS_LOGO_FONT:-JetBrainsMono Nerd Font Propo}:size=10;$(pills_px 3)"
 pills-font-logo = "${PILLS_LOGO_FONT:-JetBrainsMono Nerd Font Propo}:size=14;$(pills_px 3)"
 pills-font-text = "${PILLS_TEXT_FONT}:style=Regular:pixelsize=$(pills_fpx 8);$(pills_px 2)"
@@ -481,7 +483,8 @@ pills-font-bold = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 8);$(pill
 pills-font-bold-sm = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 7.5);$(pills_px 2)"
 pills-font-bold-sm3 = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 7.5);$(pills_px 3)"
 pills-font-bold-lg = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 9);$(pills_px 3)"
-pills-font-clock = "${PILLS_CLOCK_FONT}:pixelsize=$(pills_fpx 9);$(pills_px 2)"
+; bar14 has ;2 -- the clock digits sat ~3px above the island center
+pills-font-clock = "${PILLS_CLOCK_FONT}:pixelsize=$(pills_fpx 9);$(pills_px 4)"
 pills-font-cjk = "${PILLS_CJK_FONT}:style=Bold:pixelsize=$(pills_fpx 8);$(pills_px 3)"
 EOF
 mv -f "$HOME/.config/polybar/layout.ini.tmp" "$HOME/.config/polybar/layout.ini"
