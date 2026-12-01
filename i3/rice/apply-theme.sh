@@ -591,12 +591,18 @@ fi
 # The Kali dragon fastfetch shows (kitty graphics) in the theme's main
 # color: the white dragon-mono.png's alpha mask filled with ACCENT (or the
 # preset's DRAGON_COLOR) into ~/.cache/rice/dragon.png, which the zsh
-# fastfetch wrapper (terminal/zsh/fastfetch-dragon.zsh) passes as the logo.
+# fastfetch wrapper (terminal/zsh/fastfetch-dragon.zsh) shows.
 DRAGON_BASE="$HOME/.config/fastfetch/dragon-mono.png"
 if [ -f "$DRAGON_BASE" ] && command -v convert >/dev/null 2>&1; then
     mkdir -p "$HOME/.cache/rice"
     convert "$DRAGON_BASE" -fill "${DRAGON_COLOR:-$ACCENT}" -colorize 100 "$HOME/.cache/rice/dragon.png.tmp" \
         && mv -f "$HOME/.cache/rice/dragon.png.tmp" "$HOME/.cache/rice/dragon.png"
+    # ... and recolor the dragons already on screen: every open kitty gets
+    # the new image under the same id (terminal/fastfetch/dragon-kgp.py)
+    if [ -f "$HOME/.config/fastfetch/dragon-kgp.py" ]; then
+        python3 "$HOME/.config/fastfetch/dragon-kgp.py" placeholder
+        python3 "$HOME/.config/fastfetch/dragon-kgp.py" refresh
+    fi
 fi
 
 # ------------------------------------------------------- tmux style ----

@@ -23,13 +23,22 @@ neofetch() {
     sched +1 fastfetch
 }
 
-# The dragon in the active theme's color: ~/.config/rice/apply-theme.sh
-# recolors it into ~/.cache/rice/dragon.png on every theme switch. Without
-# the i3 rice (no such file) fastfetch uses its config's own logo.
+# The dragon in the active theme's color, recolored live: apply-theme.sh
+# writes ~/.cache/rice/dragon.png in the theme's ACCENT and re-sends it to
+# every open kitty (dragon-kgp.py refresh). Shown as image id DRAGON_ID
+# through kitty's Unicode placeholders -- fastfetch prints the placeholder
+# text as a "file-raw" logo, kitty draws the current image there -- so
+# dragons already on screen change color with the theme too.
+# Only in kitty (directly, or in tmux attached from kitty); anywhere else,
+# or without the i3 rice, fastfetch's own config logo.
 fastfetch() {
-    local dragon="$HOME/.cache/rice/dragon.png"
-    if [[ -r $dragon ]]; then
-        command fastfetch --logo-type kitty-icat --logo "$dragon" "$@"
+    local kgp="$HOME/.config/fastfetch/dragon-kgp.py"
+    local ph="$HOME/.cache/rice/dragon.placeholder"
+    local term="$TERM"
+    [[ -n $TMUX ]] && term=$(tmux display -p '#{client_termname}' 2>/dev/null)
+    if [[ $term == xterm-kitty && -r $HOME/.cache/rice/dragon.png && -r $ph && -r $kgp ]]; then
+        python3 "$kgp" show
+        command fastfetch --logo-type file-raw --logo "$ph" --logo-width 34 --logo-height 18 "$@"
     else
         command fastfetch "$@"
     fi
