@@ -511,7 +511,9 @@ echo "$TERMINAL_STYLE" > "$THEME_DIR/terminal-style"
 # tmux status bar surface: classic keeps its black strip, mono drops every
 # background so only the white status text is left. Sourced by ~/.tmux.conf.
 if [ "$TERMINAL_STYLE" = "mono" ]; then
-    TMUX_STATUS_STYLE="bg=default,fg=white"
+    # text color: optional TERMINAL_TEXT_COLOR (z0mbi3: ArchDotfiles'
+    # colour39), white otherwise. ~/.tmux_status.sh's mono line uses it too.
+    TMUX_STATUS_STYLE="bg=default,fg=${TERMINAL_TEXT_COLOR:-white}"
 else
     TMUX_STATUS_STYLE="bg=black,fg=white"
 fi
