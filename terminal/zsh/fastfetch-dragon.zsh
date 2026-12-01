@@ -37,6 +37,10 @@ fastfetch() {
     local term="$TERM"
     [[ -n $TMUX ]] && term=$(tmux display -p '#{client_termname}' 2>/dev/null)
     if [[ $term == xterm-kitty && -r $HOME/.cache/rice/dragon.png && -r $ph && -r $kgp ]]; then
+        # fastfetch's image logos start from a cleared screen (the prompt
+        # zsh already drew vanishes); its file-raw logo does not -- clear
+        # first, or the prompt stays above the output and shows twice
+        printf '\e[H\e[2J'
         python3 "$kgp" show
         command fastfetch --logo-type file-raw --logo "$ph" --logo-width 34 --logo-height 18 "$@"
     else
