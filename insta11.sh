@@ -23,7 +23,9 @@ PACKAGES=(
     # weather (jq), music (mpd + mpc + ncmpcpp), color picker (gpick),
     # bar14's clock font (Adwaita Sans) and the input-method label font
     # (Noto Sans CJK TC)
-    jq mpd mpc ncmpcpp gpick fonts-adwaita fonts-noto-cjk
+    # bar14 fonts: plain JetBrains Mono (the Nerd Font variant would draw
+    # the icons itself, too small), Adwaita Sans, Noto Sans CJK TC
+    jq mpd mpc ncmpcpp gpick fonts-jetbrains-mono fonts-adwaita fonts-noto-cjk
 )
 
 for pkg in "${PACKAGES[@]}"; do
@@ -72,6 +74,21 @@ if ! fc-list 2>/dev/null | grep -q "Font Awesome 6 Free"; then
         warn "Font Awesome 6 download failed -- some pills-bar icons will be missing"
     fi
     rm -rf "$FA_TMP"
+fi
+
+# Material Design Icons Desktop -- bar14's workspace / layout / launcher
+# icons (ArchDotfiles: ttf-material-design-icons-desktop-git). Not packaged
+# for Kali (fonts-materialdesignicons-webfont is a different, older font).
+if ! fc-list 2>/dev/null | grep -q "Material Design Icons Desktop"; then
+    info "Installing Material Design Icons Desktop..."
+    mkdir -p "$FONT_DIR"
+    if curl -fsSLo "$FONT_DIR/MaterialDesignIconsDesktop.ttf" \
+        https://raw.githubusercontent.com/Templarian/MaterialDesign-Font/master/MaterialDesignIconsDesktop.ttf; then
+        fc-cache -f >/dev/null
+        ok "Material Design Icons Desktop installed"
+    else
+        warn "Material Design Icons Desktop download failed -- pills-bar workspace icons will be missing"
+    fi
 fi
 
 # --- 3. 建立軟連結 ---

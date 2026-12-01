@@ -67,7 +67,12 @@ def render(i3):
         else:
             color, icon = empty_c, ICON_EMPTY
         cmd = f"i3-msg -q workspace number {name}" if name.isdigit() else f"i3-msg -q workspace {name}"
-        out.append(f"%{{A1:{cmd}:}}%{{F{color}}}%{{T2}} {icon} %{{T-}}%{{F-}}%{{A}}")
+        # bar14: label-*-padding = 1 around the label, and label-focused is
+        # " <icon>" (one more space). The spaces are font-0 (text) spaces and
+        # the icon falls through to font-1 (Material Design Icons) -- no %{T}
+        # here, MDI spaces are wider than bar14's.
+        label = f" {icon}" if name == focused else icon
+        out.append(f"%{{A1:{cmd}:}}%{{F{color}}} {label} %{{F-}}%{{A}}")
     print("".join(out), flush=True)
 
 

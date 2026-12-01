@@ -223,7 +223,10 @@ default_floating_border pixel $(i3_conf_px "$FLOAT_BORDER_PX")
 #   reserved through gaps + layout.json here as well.
 pills_px() { scale_px "$1" "$(awk -v a="$RICE_SCALE" -v b="$PILLS_SCALE" 'BEGIN { print a * b }')"; }
 # fractional variant for font pixel sizes (pixelsize=7.5 stays fractional)
-pills_fpx() { awk -v v="$1" -v a="$RICE_SCALE" -v b="$PILLS_SCALE" 'BEGIN { printf "%.1f\n", v * a * b }'; }
+# rounded like ArchDotfiles' scale-conf: a whole number stays whole (9 ->
+# 13 at x1.4), a decimal keeps one decimal (7.5 -> 10.5)
+pills_fpx() { awk -v v="$1" -v a="$RICE_SCALE" -v b="$PILLS_SCALE" 'BEGIN {
+  r = v * a * b; if (v ~ /\./) printf "%.1f\n", int(r * 10 + 0.5) / 10; else printf "%d\n", int(r + 0.5) }'; }
 PILLS_HEIGHT_PX=$(pills_px "$PILLS_HEIGHT")
 PILLS_OFFSET_Y_PX=$(pills_px "$PILLS_OFFSET_Y")
 PILLS_BORDER_PX=$(pills_px "$PILLS_BORDER")
@@ -382,7 +385,8 @@ pills-font-mdi-lg = "${PILLS_ICON_FONT}:size=14;$(pills_px 3)"
 pills-font-mdi = "${PILLS_ICON_FONT}:size=12;$(pills_px 3)"
 pills-font-mdi-b = "${PILLS_ICON_FONT}:size=12;$(pills_px 2)"
 pills-font-fa = "${PILLS_FA_FONT}:size=10;$(pills_px 3)"
-pills-font-fallback = "${PILLS_ICON_FONT}:size=10;$(pills_px 3)"
+pills-font-fallback = "${PILLS_LOGO_FONT:-JetBrainsMono Nerd Font Propo}:size=10;$(pills_px 3)"
+pills-font-logo = "${PILLS_LOGO_FONT:-JetBrainsMono Nerd Font Propo}:size=14;$(pills_px 3)"
 pills-font-text = "${PILLS_TEXT_FONT}:style=Regular:pixelsize=$(pills_fpx 8);$(pills_px 2)"
 pills-font-bold = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 8);$(pills_px 2)"
 pills-font-bold-sm = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 7.5);$(pills_px 2)"

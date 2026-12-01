@@ -15,10 +15,17 @@ MUSIC=""
 offline() { echo "%{F${grey:-#6b7489}}${MUSIC} No Music%{F-}"; exit 0; }
 command -v mpc >/dev/null 2>&1 || offline
 status=$(mpc status 2>/dev/null) || offline
+# internal/mpd hides both modules while the queue is empty
+# ("Hiding module since queue is empty"), so print nothing then.
+[ -n "$(mpc playlist 2>/dev/null | head -n1)" ] || { echo ""; exit 0; }
 
 case "${1:-song}" in
     song)
-        song=$(mpc current -f '[%title%[ - %artist%]]|[%file%]' 2>/dev/null)
+        # label-song "%title% - %artist%" the way internal/mpd fills it: an
+        # untagged file shows its path as title and "untitled" as artist
+        title=$(mpc current -f '[%title%]|[%file%]' 2>/dev/null)
+        artist=$(mpc current -f '%artist%' 2>/dev/null); artist=${artist:-untitled}
+        song="$title - $artist"
         [ ${#song} -gt 25 ] && song="${song:0:22}..."
         echo "%{F#9ece6a}[%{F-} ${song} %{F#9ece6a}]%{F-}"
         ;;
