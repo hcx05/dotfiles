@@ -221,12 +221,16 @@ default_floating_border pixel $(i3_conf_px "$FLOAT_BORDER_PX")
 #   bit slimmer than the text scale). Override-redirect like the dock
 #   layout -- i3 would stack six dock clients as six rows -- so the strip is
 #   reserved through gaps + layout.json here as well.
-pills_px() { scale_px "$1" "$(awk -v a="$RICE_SCALE" -v b="$PILLS_SCALE" 'BEGIN { print a * b }')"; }
+# The bar's own scale, snapped to 0.05 like ArchDotfiles' `scaled` does
+# with BAR_SCALE; dpi = 96 x that scale.
+PILLS_BAR_SCALE=$(awk -v a="$RICE_SCALE" -v b="$PILLS_SCALE" 'BEGIN {
+  v = int(a * b / 0.05 + 0.5) * 0.05; if (v < 0.5) v = 0.5; printf "%g\n", v }')
+pills_px() { scale_px "$1" "$PILLS_BAR_SCALE"; }
 # fractional variant for font pixel sizes (pixelsize=7.5 stays fractional)
 # rounded like ArchDotfiles' scale-conf: a whole number stays whole (9 ->
 # 13 at x1.4), a decimal keeps one decimal (7.5 -> 10.5)
-pills_fpx() { awk -v v="$1" -v a="$RICE_SCALE" -v b="$PILLS_SCALE" 'BEGIN {
-  r = v * a * b; if (v ~ /\./) printf "%.1f\n", int(r * 10 + 0.5) / 10; else printf "%d\n", int(r + 0.5) }'; }
+pills_fpx() { awk -v v="$1" -v s="$PILLS_BAR_SCALE" 'BEGIN {
+  r = v * s; if (v ~ /\./) printf "%.1f\n", int(r * 10 + 0.5) / 10; else printf "%d\n", int(r + 0.5) }'; }
 PILLS_HEIGHT_PX=$(pills_px "$PILLS_HEIGHT")
 PILLS_OFFSET_Y_PX=$(pills_px "$PILLS_OFFSET_Y")
 PILLS_BORDER_PX=$(pills_px "$PILLS_BORDER")
@@ -242,7 +246,7 @@ if [ -z "${PILLS_FA_FONT:-}" ]; then
     PILLS_FA_FONT="Font Awesome 6 Free:style=Solid"
   fi
 fi
-PILLS_DPI=$(awk -v d="$RICE_DPI" -v b="$PILLS_SCALE" 'BEGIN { printf "%d\n", d * b + 0.5 }')
+PILLS_DPI=$(awk -v s="$PILLS_BAR_SCALE" 'BEGIN { printf "%d\n", 96 * s + 0.5 }')
 
 if [ "$LAYOUT" = "pills" ]; then
   # polybar draws border-size outside `height` (window = height + 2*border)
@@ -369,7 +373,7 @@ monobar-border = ${TOPBAR_BORDER_PX}
 monobar-radius = $(px "$TOPBAR_RADIUS")
 ; bar/pills1..6 (LAYOUT="pills", ArchDotfiles bar14) -- widths/offset-x
 ; are bar14's own screen percentages (in pills.ini); everything in px here
-; is bar14's design size x scale x PILLS_SCALE (${PILLS_SCALE}).
+; is bar14's design size x ${PILLS_BAR_SCALE} (display scale x PILLS_SCALE ${PILLS_SCALE}).
 pills-dpi = ${PILLS_DPI}
 pills-height = ${PILLS_HEIGHT_PX}
 pills-offset-y = ${PILLS_OFFSET_Y_PX}
