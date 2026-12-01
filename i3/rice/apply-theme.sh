@@ -85,7 +85,7 @@ PAL_INDIGO="${PAL_INDIGO:-$ACCENT_ALT}"
 PAL_LIME="${PAL_LIME:-$ACCENT_ALT}"
 PAL_GREY="${PAL_GREY:-$FOREGROUND_ALT}"
 PAL_BLUE_GRAY="${PAL_BLUE_GRAY:-$FOREGROUND_ALT}"
-PAL_BLUE_ARCH="${PAL_BLUE_ARCH:-$ACCENT}"
+PAL_BLUE_KALI="${PAL_BLUE_KALI:-$ACCENT}"
 
 # Fixed neutral black for the kitty terminal canvas specifically -- NOT
 # derived from $BACKGROUND. $BACKGROUND is deliberately a near-black tinted
@@ -228,6 +228,17 @@ PILLS_HEIGHT_PX=$(pills_px "$PILLS_HEIGHT")
 PILLS_OFFSET_Y_PX=$(pills_px "$PILLS_OFFSET_Y")
 PILLS_BORDER_PX=$(pills_px "$PILLS_BORDER")
 PILLS_RADIUS_PX=$(pills_px "$PILLS_RADIUS")
+# Font Awesome 6 Solid is "Font Awesome 6 Free Solid" in Debian/Kali's
+# fonts-font-awesome but "Font Awesome 6 Free" (style Solid) in the official
+# otf. A wrong family makes fontconfig fall back to DejaVu Sans, and polybar
+# then drops every FA6-only icon (memory, palette, ...).
+if [ -z "${PILLS_FA_FONT:-}" ]; then
+  if fc-list "Font Awesome 6 Free Solid" family 2>/dev/null | grep -q .; then
+    PILLS_FA_FONT="Font Awesome 6 Free Solid:style=Solid"
+  else
+    PILLS_FA_FONT="Font Awesome 6 Free:style=Solid"
+  fi
+fi
 PILLS_DPI=$(awk -v d="$RICE_DPI" -v b="$PILLS_SCALE" 'BEGIN { printf "%d\n", d * b + 0.5 }')
 
 if [ "$LAYOUT" = "pills" ]; then
@@ -322,7 +333,7 @@ indigo = ${PAL_INDIGO}
 lime = ${PAL_LIME}
 grey = ${PAL_GREY}
 blue-gray = ${PAL_BLUE_GRAY}
-blue-arch = ${PAL_BLUE_ARCH}
+blue-kali = ${PAL_BLUE_KALI}
 EOF
 
 cat > "$HOME/.config/polybar/layout.ini" <<EOF

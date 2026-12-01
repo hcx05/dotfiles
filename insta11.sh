@@ -20,9 +20,10 @@ PACKAGES=(
     # i3 rice: osd.sh (dunstify progress bar, brightness) and media keys
     dunst brightnessctl playerctl
     # i3 rice, z0mbi3 theme / pills taskbar (ArchDotfiles bar14 port):
-    # weather (jq), music (mpc), color picker (gpick), bar14's clock font
-    # (Adwaita Sans) and the input-method label font (Noto Sans CJK TC)
-    jq mpc gpick fonts-adwaita fonts-noto-cjk
+    # weather (jq), music (mpd + mpc + ncmpcpp), color picker (gpick),
+    # bar14's clock font (Adwaita Sans) and the input-method label font
+    # (Noto Sans CJK TC)
+    jq mpd mpc ncmpcpp gpick fonts-adwaita fonts-noto-cjk
 )
 
 for pkg in "${PACKAGES[@]}"; do
@@ -54,8 +55,10 @@ if [ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
 fi
 
 # Font Awesome 6 Free (Solid) -- the pills taskbar (z0mbi3 theme, ArchDotfiles
-# bar14) uses FA6-only icons (memory, palette, mute, weather, ...). Kali's
-# fonts-font-awesome package is still 4.7, so fetch the official release.
+# bar14) uses FA6-only icons (memory, palette, mute, weather, ...). Newer
+# fonts-font-awesome packages ship FA6 as "Font Awesome 6 Free Solid" (the
+# grep below matches that too, apply-theme.sh picks whichever name exists);
+# older ones only have 4.7, so fetch the official release then.
 if ! fc-list 2>/dev/null | grep -q "Font Awesome 6 Free"; then
     info "Installing Font Awesome 6 Free..."
     mkdir -p "$FONT_DIR"
@@ -98,6 +101,16 @@ ln -sf "$DOTFILES_DIR/neofetch" "$HOME/.config/neofetch"
 for d in i3 polybar picom rofi dunst rice; do
     ln -sf "$DOTFILES_DIR/i3/$d" "$HOME/.config/$d"
 done
+
+# mpd + ncmpcpp (pills bar music island, from ArchDotfiles). Only the config
+# files are links: mpd writes its db/state next to mpd.conf.
+mkdir -p "$HOME/.config/mpd/playlists" "$HOME/.config/ncmpcpp" "$HOME/Music"
+ln -sf "$DOTFILES_DIR/i3/mpd/mpd.conf" "$HOME/.config/mpd/mpd.conf"
+ln -sf "$DOTFILES_DIR/i3/ncmpcpp/config" "$HOME/.config/ncmpcpp/config"
+# Debian ships a system-wide mpd unit too; the user one owns port 6600 here.
+sudo systemctl disable --now mpd.service mpd.socket >/dev/null 2>&1 || true
+systemctl --user enable --now mpd.service >/dev/null 2>&1 \
+    && ok "mpd user service enabled" || warn "Could not enable the mpd user service"
 
 # Firefox theme & startup-page (from hcx05/ArchDotfiles)
 mkdir -p "$HOME/.local/share"
