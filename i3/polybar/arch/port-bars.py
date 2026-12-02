@@ -2,6 +2,7 @@
 """Port ArchDotfiles' polybar bars (config/bspwm/bars/barNN) to this i3 rice.
 
     port-bars.py ARCHDOTFILES_DIR [OUT_DIR]
+    port-bars.py --previews-only ARCHDOTFILES_DIR   (selector previews only)
 
 Writes OUT_DIR/barNN/{config.ini,modules.ini} (default: next to this file)
 and the selector previews ../../rice/previews/bar-barNN.png. The output is
@@ -194,9 +195,27 @@ def port_config(text, modules_text):
     return s
 
 
+# Selector previews: ArchDotfiles' preview-bar.webp is a whole 960x540
+# screen, transparent except for the bar(s) -- laid over a wallpaper it
+# shows the bar where it really sits, the way the taskbar selector's tiles
+# should look (a bare bar strip in a big tile read as "not loaded").
+PREVIEW_WALL = "../../rice/walls/z0mbi3/wall-05.webp"
+PREVIEW_SIZE = "640x360"
+
+
+def preview(src, dst):
+    wall = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), PREVIEW_WALL))
+    subprocess.run(["convert", wall, "-resize", PREVIEW_SIZE + "^", "-gravity", "center",
+                    "-extent", PREVIEW_SIZE, "(", src, "-resize", PREVIEW_SIZE + "!", ")",
+                    "-composite", dst], check=False)
+
+
 def main():
-    if len(sys.argv) < 2:
+    args = [a for a in sys.argv[1:] if a != "--previews-only"]
+    previews_only = len(args) != len(sys.argv) - 1
+    if not args:
         sys.exit(__doc__)
+    sys.argv = [sys.argv[0]] + args
     src = os.path.join(sys.argv[1], "config/bspwm/bars")
     here = os.path.dirname(os.path.abspath(__file__))
     out_dir = sys.argv[2] if len(sys.argv) > 2 else here
@@ -205,9 +224,9 @@ def main():
         d = os.path.join(src, bar)
         prev = os.path.join(d, "preview-bar.webp")
         if os.path.exists(prev):
-            # the preview is a whole (white) screen: keep the bar strip
-            subprocess.run(["convert", prev, "-fuzz", "3%", "-trim", "+repage",
-                            "-resize", "720x>", os.path.join(previews, f"bar-{bar}.png")], check=False)
+            preview(prev, os.path.join(previews, f"bar-{bar}.png"))
+        if previews_only:
+            continue
         cfg = os.path.join(d, "config.ini")
         if not os.path.exists(cfg):
             print(f"{bar}: no config.ini (eww bar) -- skipped")

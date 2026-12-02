@@ -131,6 +131,10 @@ for d in i3 polybar picom rofi dunst rice; do
     ln -sf "$DOTFILES_DIR/i3/$d" "$HOME/.config/$d"
 done
 
+# XDG autostart overrides (dex -a in the i3 config runs ~/.config/autostart)
+mkdir -p "$HOME/.config/autostart"
+ln -sf "$DOTFILES_DIR/i3/autostart/nm-applet.desktop" "$HOME/.config/autostart/nm-applet.desktop"
+
 # mpd + ncmpcpp (pills bar music island, from ArchDotfiles). Only the config
 # files are links: mpd writes its db/state next to mpd.conf.
 mkdir -p "$HOME/.config/mpd/playlists" "$HOME/.config/ncmpcpp" "$HOME/Music"

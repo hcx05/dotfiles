@@ -55,9 +55,11 @@ selected_label=$(
         prev="$PREVIEWS/bar-$name.png"
         [ "$name" = pills ] && [ -f "$PREVIEWS/bar-bar14.png" ] && prev="$PREVIEWS/bar-bar14.png"
         printf '%s\000icon\037%s\n' "${LABELS[$name]}" "$prev"
+    # previews: the bar over a wallpaper (port-bars.py). 7 x 3 = all 21
+    # styles on one page, no paging / scrolling (see rice-selector.sh).
     done | rofi -dmenu -p "Taskbar Style" \
     -config "$HOME/.config/rofi/config.rasi" \
-    -theme-str 'window {width: 1200px;} listview {columns: 3; lines: 3; fixed-height: true; scrollbar: true;} element {orientation: vertical;} element-icon {size: 340px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
+    -theme-str 'window {width: 2100px;} listview {columns: 7; lines: 3; flow: horizontal; fixed-height: true; scrollbar: false;} element {orientation: vertical;} element-icon {size: 270px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
     -selected-row "$selected_index")
 
 target=""

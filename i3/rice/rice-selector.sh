@@ -44,9 +44,15 @@ selected_label=$(
         label="${name^}"
         [ "$name" = "$CURRENT" ] && label="$label (current)"
         printf '%s\000icon\037%s\n' "$label" "$wall"
+    # 7 x 3 = all 21 presets on one page. rofi pages the grid, and with
+    # 5 x 2 opening on the current preset (z0mbi3, the 21st) showed page 3
+    # with that one entry alone; continuous scrolling (-scroll-method 1)
+    # dragged the whole grid along with the selection instead. No
+    # scrollbar: there is nothing to scroll, and rofi's handle follows the
+    # selected entry, not the view, so it moved on every arrow key.
     done | rofi -dmenu -p "Desktop" \
     -config "$HOME/.config/rofi/config.rasi" \
-    -theme-str 'window {width: 1100px;} listview {columns: 5; lines: 2; fixed-height: true; scrollbar: true;} element {orientation: vertical;} element-icon {size: 180px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
+    -theme-str 'window {width: 1500px;} listview {columns: 7; lines: 3; flow: horizontal; fixed-height: true; scrollbar: false;} element {orientation: vertical;} element-icon {size: 180px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
     -selected-row "$selected_index")
 
 target=""

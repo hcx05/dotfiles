@@ -485,7 +485,8 @@ pills-font-bold-sm3 = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 7.5);
 pills-font-bold-lg = "${PILLS_TEXT_FONT}:style=Bold:pixelsize=$(pills_fpx 9);$(pills_px 3)"
 ; bar14 has ;2 -- the clock digits sat ~3px above the island center
 pills-font-clock = "${PILLS_CLOCK_FONT}:pixelsize=$(pills_fpx 9);$(pills_px 4)"
-pills-font-cjk = "${PILLS_CJK_FONT}:style=Bold:pixelsize=$(pills_fpx 8);$(pills_px 3)"
+; same size as the island's text (bold-sm3): the IME label matches "12" etc.
+pills-font-cjk = "${PILLS_CJK_FONT}:style=Bold:pixelsize=$(pills_fpx 7.5);$(pills_px 3)"
 EOF
 mv -f "$HOME/.config/polybar/layout.ini.tmp" "$HOME/.config/polybar/layout.ini"
 

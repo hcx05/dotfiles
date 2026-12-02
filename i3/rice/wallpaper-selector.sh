@@ -14,11 +14,17 @@ PICTURES_DIR="$HOME/Pictures"
 
 # The active preset's own wallpaper set first (the ArchDotfiles rices ship
 # theirs in ~/.config/rice/walls/<rice>/, like WallSelect lists the rice's
-# walls there), then everything in ~/Pictures.
+# walls there), then every other rice's walls, then everything in
+# ~/Pictures -- any wallpaper with any desktop.
 RICE_NAME="$(basename "$PRESET_FILE" .conf)"; RICE_NAME="${RICE_NAME#theme-}"
 RICE_WALLS="$THEME_DIR/walls/$RICE_NAME"
+WALL_DIRS=("$RICE_WALLS")
+for d in "$THEME_DIR"/walls/*/; do
+    d="${d%/}"
+    [ "$d" = "$RICE_WALLS" ] || WALL_DIRS+=("$d")
+done
 mapfile -t IMAGES < <(
-    for d in "$RICE_WALLS" "$PICTURES_DIR"; do
+    for d in "${WALL_DIRS[@]}" "$PICTURES_DIR"; do
         [ -d "$d" ] || continue
         find "$d" -maxdepth 1 -type f \
             \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
@@ -33,7 +39,7 @@ fi
 # rice walls are all called wall-NN.webp: label them "<rice>/wall-NN.webp"
 label_of() {
     case "$1" in
-        "$RICE_WALLS"/*) echo "$RICE_NAME/$(basename "$1")" ;;
+        "$THEME_DIR"/walls/*/*) echo "$(basename "$(dirname "$1")")/$(basename "$1")" ;;
         *) basename "$1" ;;
     esac
 }
@@ -46,9 +52,10 @@ selected=$(
     # row text). A pipe carries it through untouched.
     for img in "${IMAGES[@]}"; do
         printf '%s\000icon\037%s\n' "$(label_of "$img")" "$img"
+    # no scrollbar: rofi's handle follows the selected entry, not the page
     done | rofi -dmenu -p "Wallpaper" \
     -config "$HOME/.config/rofi/config.rasi" \
-    -theme-str 'window {width: 70%;} listview {columns: 4; lines: 2; fixed-height: true;} element {orientation: vertical;} element-icon {size: 160px; vertical-align: 0;} element-text {horizontal-align: 0.5;}')
+    -theme-str 'window {width: 70%;} listview {columns: 6; lines: 3; flow: horizontal; fixed-height: true; scrollbar: false;} element {orientation: vertical;} element-icon {size: 160px; vertical-align: 0;} element-text {horizontal-align: 0.5;}')
 
 [ -z "$selected" ] && exit 0
 
