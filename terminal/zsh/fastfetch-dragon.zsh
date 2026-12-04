@@ -42,7 +42,11 @@ fastfetch() {
         # first, or the prompt stays above the output and shows twice
         printf '\e[H\e[2J'
         python3 "$kgp" show
-        command fastfetch --logo-type file-raw --logo "$ph" --logo-width 34 --logo-height 20 "$@"
+        # fastfetch sizes a raw logo as 4 cols per placeholder cell (ignoring
+        # --logo-width), pushing the info 136 cols right: reset its cursor
+        # offset to the real 34 cols + config.jsonc's right padding 3
+        command fastfetch --pipe false --logo-type file-raw --logo "$ph" --logo-width 34 --logo-height 20 "$@" \
+            | sed -E 's/\x1b\[[0-9]+C/\x1b[37C/g'
     else
         command fastfetch "$@"
     fi
