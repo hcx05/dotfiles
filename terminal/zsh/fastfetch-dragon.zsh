@@ -22,3 +22,32 @@ neofetch() {
     zmodload zsh/sched 2>/dev/null
     sched +1 fastfetch
 }
+
+# The dragon in the active theme's color, recolored live: apply-theme.sh
+# writes ~/.cache/rice/dragon.png in the theme's ACCENT and re-sends it to
+# every open kitty (dragon-kgp.py refresh). Shown as image id DRAGON_ID
+# through kitty's Unicode placeholders -- fastfetch prints the placeholder
+# text as a "file-raw" logo, kitty draws the current image there -- so
+# dragons already on screen change color with the theme too.
+# Only in kitty (directly, or in tmux attached from kitty); anywhere else,
+# or without the i3 rice, fastfetch's own config logo.
+fastfetch() {
+    local kgp="$HOME/.config/fastfetch/dragon-kgp.py"
+    local ph="$HOME/.cache/rice/dragon.placeholder"
+    local term="$TERM"
+    [[ -n $TMUX ]] && term=$(tmux display -p '#{client_termname}' 2>/dev/null)
+    if [[ $term == xterm-kitty && -r $HOME/.cache/rice/dragon.png && -r $ph && -r $kgp ]]; then
+        # fastfetch's image logos start from a cleared screen (the prompt
+        # zsh already drew vanishes); its file-raw logo does not -- clear
+        # first, or the prompt stays above the output and shows twice
+        printf '\e[H\e[2J'
+        python3 "$kgp" show
+        # fastfetch sizes a raw logo as 4 cols per placeholder cell (ignoring
+        # --logo-width), pushing the info 136 cols right: reset its cursor
+        # offset to the real 34 cols + config.jsonc's right padding 3
+        command fastfetch --pipe false --logo-type file-raw --logo "$ph" --logo-width 34 --logo-height 20 "$@" \
+            | sed -E 's/\x1b\[[0-9]+C/\x1b[37C/g'
+    else
+        command fastfetch "$@"
+    fi
+}

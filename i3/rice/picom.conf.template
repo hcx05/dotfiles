@@ -2,25 +2,18 @@
 # changes, edit ~/.config/rice/theme.conf for transparency, then re-run
 # ~/.config/rice/apply-theme.sh. Do not hand-edit color values here.
 #
-# backend: xrender chosen deliberately -- this VM uses the VMware SVGA
-# virtual GPU, and glx/egl backends are unreliable on it. xrender is
-# slower on real hardware but rock solid here.
-
-backend = "xrender";
-# vsync off: this VM has no 3D acceleration (Xorg log: "Refusing to try
-# glamor on llvmpipe" -- pure software rendering). Present-based vsync is
-# unreliable without proper driver/GPU support and is the most common cause
-# of compositor flicker/black-flash on unaccelerated VMware SVGA. If you
-# later enable "Accelerate 3D graphics" in the VM's hypervisor settings,
-# it's safe to flip this back to true.
-vsync = false;
+# backend: glx + vsync. This VM has VMware 3D acceleration on (Xorg log:
+# "glamor X acceleration enabled on SVGA3D"; `picom --diagnostics`: GL
+# renderer SVGA3D -- its "Accelerated: 0" is a wrong guess from the
+# driver string). xrender with vsync off -- the old setting from before
+# 3D acceleration was enabled -- tore visibly on every scroll / window
+# move. If 3D acceleration is ever turned off in the VM's settings, go
+# back to backend = "xrender" and vsync = false.
+backend = "glx";
+vsync = true;
 
 # ---- corners -------------------------------------------------------------
 corner-radius = @@CORNER_RADIUS@@;
-rounded-corners-exclude = [
-  "window_type = 'dock'",
-  "window_type = 'desktop'",
-];
 
 # ---- shadows: subtle, restrained -----------------------------------------
 # radius kept small deliberately -- shadow blur cost scales with radius^2 and
@@ -36,15 +29,6 @@ shadow-radius = @@SHADOW_RADIUS@@;
 shadow-opacity = 0.35;
 shadow-offset-x = @@SHADOW_OFFSET@@;
 shadow-offset-y = @@SHADOW_OFFSET@@;
-shadow-exclude = [
-  "window_type = 'dock'",
-  "window_type = 'desktop'",
-  "window_type = 'popup_menu'",
-  "window_type = 'dropdown_menu'",
-  "window_type = 'normal'",
-  "class_g = 'Rofi'",
-  "class_g = 'Dunst'",
-];
 
 # ---- fading: OFF (perf) -----------------------------------------------
 # LIGHTWEIGHT PERF OPTION (applied): fading disabled entirely. Each fade
@@ -58,22 +42,8 @@ fading = false;
 # fade-delta = 4;
 
 # ---- opacity ----------------------------------------------------------
-inactive-opacity = 1.0;
-active-opacity = 1.0;
 frame-opacity = 1.0;
-inactive-opacity-override = false;
 
-opacity-rule = [
-  # kitty intentionally excluded here -- it manages its own background
-  # transparency natively (background_opacity in colors.conf). Also
-  # forcing picom's window-level opacity on top of that double-applies
-  # transparency (kitty's semi-transparent background gets blended again
-  # by picom), which is what produced the muddy extra-green haze over the
-  # terminal background. Kitty's own opacity is untouched by this.
-  "@@TRANSPARENCY_PCT@@:class_g = 'Rofi'",
-  "@@BAR_TRANSPARENCY_PCT@@:class_g = 'Polybar'",
-  "90:class_g = 'Dunst'",
-];
 
 # ---- window animations (視窗動畫) --------------------------------------
 # picom 13's built-in animation engine (distinct from the old blur-method
@@ -85,59 +55,90 @@ opacity-rule = [
 # If this ever turns out to be too heavy on real hardware with many
 # windows, delete this whole `animations = (...)` block (or comment it
 # out) and reload -- nothing else here depends on it.
-animations = (
-  {
-    triggers = ["close"];
-    opacity = {
-      curve = "cubic-bezier(0,1,1,1)";
-      duration = 0.25;
-      start = "window-raw-opacity-before";
-      end = 0;
-    };
-    shadow-opacity = "opacity";
-    scale-x = { curve = "cubic-bezier(0,1.3,1,1)"; duration = 0.25; start = 1; end = 0.85; };
-    scale-y = "scale-x";
-    offset-x = "(1 - scale-x) / 2 * window-width";
-    offset-y = "(1 - scale-y) / 2 * window-height";
-    shadow-scale-x = "scale-x"; shadow-scale-y = "scale-y";
-    shadow-offset-x = "offset-x"; shadow-offset-y = "offset-y";
+# (the scripts themselves live in the last `rules` entry below, see there)
+
+# ---- window rules -----------------------------------------------------
+# picom >= 12 window rules. They replace the old per-window options
+# (shadow-exclude, rounded-corners-exclude, opacity-rule, wintypes, ...):
+# picom ignores those as soon as `rules` exists, so every one of them is
+# expressed here instead, with the same values. Later entries win.
+#
+# The point of the switch: animations can only be limited to some windows
+# through a rule. The old top-level `animation-exclude` list is not a picom
+# option at all (silently ignored), so bars / rofi / dunst DID get the
+# open / close / resize animations the comment there meant to keep off them.
+rules = (
+  # shadows only on floating dialogs / launcher-type windows (the old
+  # shadow-exclude list, see the shadow comment above)
+  { match = "window_type = 'dock' || window_type = 'desktop' || "
+            "window_type = 'popup_menu' || window_type = 'dropdown_menu' || "
+            "window_type = 'normal' || class_g = 'Rofi' || class_g = 'Dunst'";
+    shadow = false; },
+  # square corners for bars / desktop (old rounded-corners-exclude) --
+  # polybar draws its own rounded corners
+  { match = "window_type = 'dock' || window_type = 'desktop'"; corner-radius = 0; },
+  # opacity (old opacity-rule). kitty intentionally not listed -- it
+  # manages its own background transparency natively (background_opacity
+  # in colors.conf); forcing picom's window-level opacity on top of that
+  # double-applies it (the muddy haze over the terminal background).
+  { match = "class_g = 'Rofi'"; opacity = @@MENU_OPACITY@@; },
+  { match = "class_g = 'Polybar'"; opacity = @@BAR_OPACITY@@; },
+  { match = "class_g = 'Dunst'"; opacity = 0.9; },
+  # old wintypes section
+  { match = "window_type = 'tooltip'"; shadow = false; opacity = 0.95; full-shadow = false; },
+  { match = "window_type = 'dnd'"; shadow = false; },
+  { match = "window_type = 'popup_menu' || window_type = 'dropdown_menu'"; opacity = 0.96; },
+  # window animations (see the animations comment above) -- everything
+  # EXCEPT bars / desktop / rofi / dunst: those pop instantly (animating
+  # override-redirect bars looks wrong -- they'd visibly "grow" on every
+  # polybar --reload -- and rofi/dunst already have their own snappy feel).
+  { match = "!(window_type = 'dock' || window_type = 'desktop' || "
+            "class_g = 'Polybar' || class_g = 'Rofi' || class_g = 'Dunst')";
+    animations = (
+      {
+        triggers = ["close"];
+        opacity = {
+          curve = "cubic-bezier(0,1,1,1)";
+          duration = 0.25;
+          start = "window-raw-opacity-before";
+          end = 0;
+        };
+        shadow-opacity = "opacity";
+        scale-x = { curve = "cubic-bezier(0,1.3,1,1)"; duration = 0.25; start = 1; end = 0.85; };
+        scale-y = "scale-x";
+        offset-x = "(1 - scale-x) / 2 * window-width";
+        offset-y = "(1 - scale-y) / 2 * window-height";
+        shadow-scale-x = "scale-x"; shadow-scale-y = "scale-y";
+        shadow-offset-x = "offset-x"; shadow-offset-y = "offset-y";
+      },
+      {
+        triggers = ["open"];
+        opacity = {
+          curve = "cubic-bezier(0,1,1,1)";
+          duration = 0.3;
+          start = 0;
+          end = "window-raw-opacity";
+        };
+        shadow-opacity = "opacity";
+        scale-x = { curve = "cubic-bezier(0,1.3,1,1)"; duration = 0.3; start = 0.85; end = 1; };
+        scale-y = "scale-x";
+        offset-x = "(1 - scale-x) / 2 * window-width";
+        offset-y = "(1 - scale-y) / 2 * window-height";
+        shadow-scale-x = "scale-x"; shadow-scale-y = "scale-y";
+        shadow-offset-x = "offset-x"; shadow-offset-y = "offset-y";
+      },
+      {
+        triggers = ["size", "position"];
+        scale-x = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-width-before / window-width"; end = 1; };
+        scale-y = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-height-before / window-height"; end = 1; };
+        offset-x = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-x-before - window-x"; end = 0; };
+        offset-y = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-y-before - window-y"; end = 0; };
+        shadow-scale-x = "scale-x"; shadow-scale-y = "scale-y";
+        shadow-offset-x = "offset-x"; shadow-offset-y = "offset-y";
+      }
+    );
   },
-  {
-    triggers = ["open"];
-    opacity = {
-      curve = "cubic-bezier(0,1,1,1)";
-      duration = 0.3;
-      start = 0;
-      end = "window-raw-opacity";
-    };
-    shadow-opacity = "opacity";
-    scale-x = { curve = "cubic-bezier(0,1.3,1,1)"; duration = 0.3; start = 0.85; end = 1; };
-    scale-y = "scale-x";
-    offset-x = "(1 - scale-x) / 2 * window-width";
-    offset-y = "(1 - scale-y) / 2 * window-height";
-    shadow-scale-x = "scale-x"; shadow-scale-y = "scale-y";
-    shadow-offset-x = "offset-x"; shadow-offset-y = "offset-y";
-  },
-  {
-    triggers = ["size", "position"];
-    scale-x = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-width-before / window-width"; end = 1; };
-    scale-y = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-height-before / window-height"; end = 1; };
-    offset-x = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-x-before - window-x"; end = 0; };
-    offset-y = { curve = "cubic-bezier(0,0,0,1.28)"; duration = 0.35; start = "window-y-before - window-y"; end = 0; };
-    shadow-scale-x = "scale-x"; shadow-scale-y = "scale-y";
-    shadow-offset-x = "offset-x"; shadow-offset-y = "offset-y";
-  }
 );
-# Bars/dock/desktop/rofi/dunst should pop instantly, not scale/fade in --
-# animating override-redirect bars looks wrong (they'd visibly "grow" on
-# every polybar --reload) and rofi/dunst already have their own snappy feel.
-animation-exclude = [
-  "window_type = 'dock'",
-  "window_type = 'desktop'",
-  "class_g = 'Polybar'",
-  "class_g = 'Rofi'",
-  "class_g = 'Dunst'",
-];
 
 # blur-method is intentionally omitted -- "none" is the default.
 #
@@ -151,19 +152,16 @@ animation-exclude = [
 # before being enabled.
 
 # ---- misc -------------------------------------------------------------
-mark-wmwin-focused = true;
-mark-ovredir-focused = true;
 detect-rounded-corners = true;
 detect-client-opacity = true;
 detect-transient = true;
-use-damage = true;
+# use-damage: partial repaints (only the changed part of the screen) --
+# @@USE_DAMAGE@@ is written by apply-theme.sh: true, except for the pills
+# layout (z0mbi3, six override-redirect polybar islands). With partial
+# repaints, picom intermittently stopped painting an island whose text had
+# not changed as soon as another window opened -- it stayed invisible until
+# its next redraw (static ones: launcher, music, clock between minutes).
+# Reproduced on picom 12.5 and 13 (xrender), never with full repaints.
+use-damage = @@USE_DAMAGE@@;
 log-level = "warn";
 
-wintypes:
-{
-  tooltip = { fade = true; shadow = false; opacity = 0.95; focus = true; full-shadow = false; };
-  dock = { shadow = false; };
-  dnd = { shadow = false; };
-  popup_menu = { opacity = 0.96; };
-  dropdown_menu = { opacity = 0.96; };
-};

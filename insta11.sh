@@ -19,6 +19,17 @@ PACKAGES=(
     fzf zsh-autosuggestions zsh-syntax-highlighting
     # i3 rice: osd.sh (dunstify progress bar, brightness) and media keys
     dunst brightnessctl playerctl
+    # i3 rice, z0mbi3 theme / pills taskbar (ArchDotfiles bar14 port):
+    # weather (jq), music (mpd + mpc + ncmpcpp), color picker (gpick),
+    # bar14's clock font (Adwaita Sans) and the input-method label font
+    # (Noto Sans CJK TC)
+    # bar14 fonts: plain JetBrains Mono (the Nerd Font variant would draw
+    # the icons itself, too small), Adwaita Sans, Noto Sans CJK TC
+    jq mpd mpc ncmpcpp gpick fonts-jetbrains-mono fonts-adwaita fonts-noto-cjk
+    # ArchDotfiles bars: Bebas Neue (bar06), Inconsolata (bars 01 09 10 11)
+    fonts-bebas-neue fonts-inconsolata
+    # workspace / layout modules of the pills and ArchDotfiles bars
+    python3-i3ipc
 )
 
 for pkg in "${PACKAGES[@]}"; do
@@ -49,6 +60,49 @@ if [ ! -f "$FONT_DIR/JetBrainsMonoNerdFont-Regular.ttf" ]; then
     ok "Nerd Font installed"
 fi
 
+# Font Awesome 6 Free (Solid) -- the pills taskbar (z0mbi3 theme, ArchDotfiles
+# bar14) uses FA6-only icons (memory, palette, mute, weather, ...). Newer
+# fonts-font-awesome packages ship FA6 as "Font Awesome 6 Free Solid" (the
+# grep below matches that too, apply-theme.sh picks whichever name exists);
+# older ones only have 4.7, so fetch the official release then.
+if ! fc-list 2>/dev/null | grep -q "Font Awesome 6 Free"; then
+    info "Installing Font Awesome 6 Free..."
+    mkdir -p "$FONT_DIR"
+    FA_TMP=$(mktemp -d)
+    if curl -fsSLo "$FA_TMP/fa.zip" https://github.com/FortAwesome/Font-Awesome/releases/download/6.7.2/fontawesome-free-6.7.2-desktop.zip \
+        && unzip -qo "$FA_TMP/fa.zip" -d "$FA_TMP"; then
+        cp "$FA_TMP"/fontawesome-free-6.7.2-desktop/otfs/*.otf "$FONT_DIR/"
+        fc-cache -f >/dev/null
+        ok "Font Awesome 6 installed"
+    else
+        warn "Font Awesome 6 download failed -- some pills-bar icons will be missing"
+    fi
+    rm -rf "$FA_TMP"
+fi
+
+# Material Design Icons Desktop -- bar14's workspace / layout / launcher
+# icons (ArchDotfiles: ttf-material-design-icons-desktop-git). Not packaged
+# for Kali (fonts-materialdesignicons-webfont is a different, older font).
+if ! fc-list 2>/dev/null | grep -q "Material Design Icons Desktop"; then
+    info "Installing Material Design Icons Desktop..."
+    mkdir -p "$FONT_DIR"
+    if curl -fsSLo "$FONT_DIR/MaterialDesignIconsDesktop.ttf" \
+        https://raw.githubusercontent.com/Templarian/MaterialDesign-Font/master/MaterialDesignIconsDesktop.ttf; then
+        fc-cache -f >/dev/null
+        ok "Material Design Icons Desktop installed"
+    else
+        warn "Material Design Icons Desktop download failed -- pills-bar workspace icons will be missing"
+    fi
+fi
+
+# The other fonts of the ArchDotfiles bars (MesloLGS NF, Maple Mono NF,
+# Phosphor, Inconsolata's variable font): bundled in i3/fonts, see its README.
+for f in "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"/i3/fonts/*.ttf; do
+    [ -f "$FONT_DIR/$(basename "$f")" ] && continue
+    mkdir -p "$FONT_DIR" && cp "$f" "$FONT_DIR/" && FONTS_ADDED=1
+done
+[ -n "${FONTS_ADDED:-}" ] && fc-cache -f >/dev/null && ok "ArchDotfiles bar fonts installed"
+
 # --- 3. 建立軟連結 ---
 # Layout: dotfiles/terminal/{zsh,tmux,bash,nvim,fastfetch}/ + dotfiles/i3/{i3,polybar,picom,rofi,dunst,rice}/
 info "Setting up symbolic links for dotfiles..."
@@ -76,6 +130,20 @@ ln -sfn "$DOTFILES_DIR/neofetch" "$HOME/.config/neofetch"
 for d in i3 polybar picom rofi dunst rice; do
     ln -sfn "$DOTFILES_DIR/i3/$d" "$HOME/.config/$d"
 done
+
+# XDG autostart overrides (dex -a in the i3 config runs ~/.config/autostart)
+mkdir -p "$HOME/.config/autostart"
+ln -sf "$DOTFILES_DIR/i3/autostart/nm-applet.desktop" "$HOME/.config/autostart/nm-applet.desktop"
+
+# mpd + ncmpcpp (pills bar music island, from ArchDotfiles). Only the config
+# files are links: mpd writes its db/state next to mpd.conf.
+mkdir -p "$HOME/.config/mpd/playlists" "$HOME/.config/ncmpcpp" "$HOME/Music"
+ln -sf "$DOTFILES_DIR/i3/mpd/mpd.conf" "$HOME/.config/mpd/mpd.conf"
+ln -sf "$DOTFILES_DIR/i3/ncmpcpp/config" "$HOME/.config/ncmpcpp/config"
+# Debian ships a system-wide mpd unit too; the user one owns port 6600 here.
+sudo systemctl disable --now mpd.service mpd.socket >/dev/null 2>&1 || true
+systemctl --user enable --now mpd.service >/dev/null 2>&1 \
+    && ok "mpd user service enabled" || warn "Could not enable the mpd user service"
 
 # Firefox theme & startup-page (from hcx05/ArchDotfiles)
 mkdir -p "$HOME/.local/share"

@@ -5,7 +5,7 @@
 [global]
     monitor = 0
     follow = mouse
-    origin = top-right
+    origin = @@ORIGIN@@
     offset = @@OFFSET@@
     # The rice's display scale (~/.config/rice/scale/autoscale). dunst
     # multiplies every size in this file by it -- width, padding, icons,

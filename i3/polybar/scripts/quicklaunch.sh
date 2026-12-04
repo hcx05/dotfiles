@@ -9,6 +9,7 @@ PILL_R=$(python3 -c "print(chr(0xE0B4))")
 
 APPS=(
   "F0239|firefox-esr"                                          # 󰈹 Firefox
+  "F02AF|google-chrome-stable"                                 # 󰊯 Chrome
   "F018D|kitty --config $HOME/.config/kitty/kitty.conf"        # 󰆍 Terminal
   "F00E4|burpsuite"                                            # 󰃤 Burp Suite
   "F140B|$HOME/Arsenal/ZAP_2.17.0/zap.sh"                      # 󱐋 ZAP

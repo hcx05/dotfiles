@@ -3,8 +3,10 @@
 # Respects ~/.cache/i3-help-lang (shows ZH in English mode, 注音 in Chinese mode).
 
 source "$HOME/.config/rice/theme.conf" 2>/dev/null
-ACCENT="${ACCENT:-#FFFFFF}"
-FG="${FOREGROUND:-#E8E8E8}"
+# IME_ACCENT / IME_FG: color override from a caller (the pills bar draws
+# this label in its own cyan, scripts/pills/ime.sh)
+ACCENT="${IME_ACCENT:-${ACCENT:-#FFFFFF}}"
+FG="${IME_FG:-${FOREGROUND:-#E8E8E8}}"
 
 LANG_NOW=$(cat "$HOME/.cache/i3-help-lang" 2>/dev/null || true)
 ENGINE=$(ibus engine 2>/dev/null)

@@ -1,0 +1,9 @@
+# Overrides /etc/xdg/autostart/nm-applet.desktop (same file name in
+# ~/.config/autostart wins): no NetworkManager tray icon next to the
+# IME label in the bar -- the bar's own network module shows the link.
+# `dex -a` (i3 config) skips Hidden entries.
+[Desktop Entry]
+Type=Application
+Name=Network
+Exec=nm-applet
+Hidden=true

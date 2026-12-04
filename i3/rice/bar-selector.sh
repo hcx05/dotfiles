@@ -22,8 +22,22 @@ fi
 declare -A LABELS=(
     [classic]="Classic — full-width top bar"
     [dock]="Dock — floating bar + right-side app dock"
+    [pills]="bar14 — z0mbi3 / pamela, six floating islands"
 )
 ORDER=(classic dock)
+# ArchDotfiles' bars (polybar/arch/barNN, ported by port-bars.py), named
+# after the rice that uses each; bar14 is the "pills" entry.
+declare -A ARCH_RICE=([bar01]=aline [bar02]=andrea [bar03]=brenda [bar04]=cristina
+    [bar05]=cynthia [bar06]=daniela [bar07]=emilia [bar08]=h4ck3r [bar09]=isabel
+    [bar10]=jan [bar11]=karla [bar12]=marisol [bar13]=melissa [bar15]=silvia
+    [bar16]=varinka [bar17]=yael [bar18]="sidebar")
+for n in $(seq -w 1 18); do
+    b="bar$n"
+    if [ "$b" = bar14 ]; then ORDER+=(pills); continue; fi
+    [ -f "$HOME/.config/polybar/arch/$b/config.ini" ] || continue
+    LABELS[$b]="$b — ${ARCH_RICE[$b]}"
+    ORDER+=("$b")
+done
 
 selected_index=-1
 for i in "${!ORDER[@]}"; do
@@ -38,10 +52,14 @@ selected_label=$(
     # icon path leaking into the visible row text instead of becoming an
     # icon. A pipe carries the NUL through untouched.
     for name in "${ORDER[@]}"; do
-        printf '%s\000icon\037%s/bar-%s.png\n' "${LABELS[$name]}" "$PREVIEWS" "$name"
+        prev="$PREVIEWS/bar-$name.png"
+        [ "$name" = pills ] && [ -f "$PREVIEWS/bar-bar14.png" ] && prev="$PREVIEWS/bar-bar14.png"
+        printf '%s\000icon\037%s\n' "${LABELS[$name]}" "$prev"
+    # previews: the bar over a wallpaper (port-bars.py). 7 x 3 = all 21
+    # styles on one page, no paging / scrolling (see rice-selector.sh).
     done | rofi -dmenu -p "Taskbar Style" \
     -config "$HOME/.config/rofi/config.rasi" \
-    -theme-str 'window {width: 480px;} listview {columns: 2; lines: 1; fixed-height: true;} element {orientation: vertical;} element-icon {size: 220px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
+    -theme-str 'window {width: 2100px;} listview {columns: 7; lines: 3; flow: horizontal; fixed-height: true; scrollbar: false;} element {orientation: vertical;} element-icon {size: 270px; vertical-align: 0;} element-text {horizontal-align: 0.5;}' \
     -selected-row "$selected_index")
 
 target=""

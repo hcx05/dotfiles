@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Swap between the rice's presets: theme-purple.conf / theme-green.conf /
-# theme-mono.conf (mono also switches the layout -- floating top bar + dock).
+# theme-mono.conf / theme-z0mbi3.conf (mono also switches the layout --
+# floating top bar + dock; z0mbi3 to ArchDotfiles' bar14 islands).
 # theme.conf is a symlink to whichever preset is "active"; this script
 # repoints that symlink, regenerates every consumer via apply-theme.sh,
 # and reloads/restarts the running WM pieces so it takes effect immediately.
@@ -10,7 +11,7 @@ THEME_DIR="$HOME/.config/rice"
 NAME="${1:-}"
 
 usage() {
-    echo "Usage: $0 <purple|green|mono>"
+    echo "Usage: $0 <purple|green|mono|z0mbi3>"
     echo "Available presets:"
     for f in "$THEME_DIR"/theme-*.conf; do
         base="$(basename "$f")"
@@ -26,15 +27,8 @@ PRESET="$THEME_DIR/theme-$NAME.conf"
 ln -sf "theme-$NAME.conf" "$THEME_DIR/theme.conf"
 echo "theme.conf -> theme-$NAME.conf"
 
-# fastfetch dragon logo follows the preset too, if a matching recolor
-# exists (dragon-purple.png / dragon-green.png / dragon-mono.png) -- silently left alone for
-# presets that don't have their own dragon variant yet.
-FASTFETCH_DIR="$HOME/.config/fastfetch"
-DRAGON_VARIANT="$FASTFETCH_DIR/dragon-$NAME.png"
-if [ -f "$DRAGON_VARIANT" ]; then
-    ln -sf "dragon-$NAME.png" "$FASTFETCH_DIR/dragon.png"
-    echo "dragon.png -> dragon-$NAME.png"
-fi
+# (The fastfetch dragon follows the preset by itself now: apply-theme.sh
+# recolors it into ~/.cache/rice/dragon.png.)
 
 "$THEME_DIR/apply-theme.sh"
 
