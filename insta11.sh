@@ -118,17 +118,17 @@ ln -sf "$DOTFILES_DIR/terminal/bash/.bashrc" "$HOME/.bashrc"
 mkdir -p "$HOME/.config"
 
 # nvim (terminal/nvim)
-ln -sf "$DOTFILES_DIR/terminal/nvim" "$HOME/.config/nvim"
+ln -sfn "$DOTFILES_DIR/terminal/nvim" "$HOME/.config/nvim"
 
 # fastfetch -- cyan Kali-dragon logo config, see terminal/fastfetch/config.jsonc
-ln -sf "$DOTFILES_DIR/terminal/fastfetch" "$HOME/.config/fastfetch"
+ln -sfn "$DOTFILES_DIR/terminal/fastfetch" "$HOME/.config/fastfetch"
 
 # 【關鍵】連結你的 neofetch 設定資料夾 (legacy fallback binary, kept for compat)
-ln -sf "$DOTFILES_DIR/neofetch" "$HOME/.config/neofetch"
+ln -sfn "$DOTFILES_DIR/neofetch" "$HOME/.config/neofetch"
 
 # i3 rice (i3/i3, i3/polybar, i3/picom, i3/rofi, i3/dunst, i3/rice)
 for d in i3 polybar picom rofi dunst rice; do
-    ln -sf "$DOTFILES_DIR/i3/$d" "$HOME/.config/$d"
+    ln -sfn "$DOTFILES_DIR/i3/$d" "$HOME/.config/$d"
 done
 
 # XDG autostart overrides (dex -a in the i3 config runs ~/.config/autostart)
@@ -148,7 +148,7 @@ systemctl --user enable --now mpd.service >/dev/null 2>&1 \
 # Firefox theme & startup-page (from hcx05/ArchDotfiles)
 mkdir -p "$HOME/.local/share"
 rm -rf "$HOME/.local/share/startup-page"
-ln -sf "$DOTFILES_DIR/i3/rice/startup-page" "$HOME/.local/share/startup-page"
+ln -sfn "$DOTFILES_DIR/i3/rice/startup-page" "$HOME/.local/share/startup-page"
 for ff_base in "$HOME/.mozilla/firefox" "$HOME/.config/mozilla/firefox"; do
     [ -d "$ff_base" ] || continue
     for ff_prof in "$ff_base"/*.default*; do
@@ -160,6 +160,9 @@ for ff_base in "$HOME/.mozilla/firefox" "$HOME/.config/mozilla/firefox"; do
 done
 
 ok "All symbolic links created"
+
+# Per-machine generated rice files (scale/layout) are not in git
+"$DOTFILES_DIR/i3/rice/apply-theme.sh" >/dev/null && ok "Rice files generated" || warn "apply-theme.sh failed"
 
 # --- 4. 處理 Oh My Zsh (保持原樣) ---
 if [ ! -d "${HOME}/.oh-my-zsh" ]; then

@@ -63,6 +63,8 @@ load_conf() {
     CURSOR_SIZE=24
     # shellcheck source=scale.conf
     [ -r "$SCALE_DIR/scale.conf" ] && . "$SCALE_DIR/scale.conf"
+    # Per-machine overrides, not in git
+    [ -r "$SCALE_DIR/scale.local.conf" ] && . "$SCALE_DIR/scale.local.conf"
 }
 load_conf
 
