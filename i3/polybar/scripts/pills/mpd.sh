@@ -12,9 +12,14 @@ col() { awk -F' *= *' -v k="$1" '$1 == k { print $2; exit }' "$colors_ini" 2>/de
 grey=$(col grey); lime=$(col lime); blue=$(col blue)
 MUSIC=""
 
-offline() { echo "%{F${grey:-#6b7489}}${MUSIC} No Music%{F-}"; exit 0; }
-command -v mpc >/dev/null 2>&1 || offline
-status=$(mpc status 2>/dev/null) || offline
+# Only the song module says "No Music"; the controls stay empty, or the
+# island shows it twice
+offline() {
+    [ "${1:-song}" = song ] && echo "%{F${grey:-#6b7489}}${MUSIC} No Music%{F-}" || echo ""
+    exit 0
+}
+command -v mpc >/dev/null 2>&1 || offline "${1:-song}"
+status=$(mpc status 2>/dev/null) || offline "${1:-song}"
 # internal/mpd hides both modules while the queue is empty
 # ("Hiding module since queue is empty"), so print nothing then.
 [ -n "$(mpc playlist 2>/dev/null | head -n1)" ] || { echo ""; exit 0; }
